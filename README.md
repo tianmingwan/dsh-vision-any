@@ -1,52 +1,54 @@
 # dsh-vision-any
 
-> Paste images into text-only DeepSeek Harness agents and analyze them with **any** OpenAI-compatible, Anthropic, or Gemini vision API.
+**简体中文** | [English](README.en.md)
 
-`dsh-vision-any` is a standard [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) plugin that gives text-only models (DeepSeek V4, GLM, etc.) real image understanding.
+> 让纯文本的 DeepSeek Harness Agent 直接粘贴图片，并用**任意** OpenAI 兼容 / Anthropic / Gemini 视觉 API 看图。
 
-It combines two things into one plugin:
+`dsh-vision-any` 是一个标准的 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）插件，为 DeepSeek V4、GLM 等纯文本模型补上真正的图像理解能力。
 
-1. **Paste-to-path admission** — pasted images are accepted even when the active model is text-only; the image is saved locally and replaced with a path hint.
-2. **A `vision` tool** — the agent calls `vision` with the saved path (or any local path / URL / data URI) and gets a text description from the vision model you configure.
+一个插件同时解决两件事：
 
-No model switching. No hard-coded provider. Bring your own vision API.
+1. **粘贴准入**：即使当前主模型是纯文本，也能把图片粘贴进聊天框；图片会保存到本地，并替换成路径提示。
+2. **`vision` 工具**：Agent 用这个路径（或任意本地路径 / URL / data URI）调用 `vision`，由你配置的视觉模型返回文字描述。
 
----
-
-## Features
-
-- ✅ Directly paste / drag images into the DSH chat box on text-only models
-- ✅ Works with any OpenAI-compatible endpoint (OpenAI, OpenCode Go, Zhipu, Qwen, Ollama, vLLM, LM Studio, ...)
-- ✅ Also supports Anthropic Messages API and Google Gemini `generateContent`
-- ✅ Multi-image batch: up to 10 images in one tool call
-- ✅ Local image storage with dedup, LRU cap, and stale-file cleanup
-- ✅ No API keys in source code — keys come from config / env vars
-- ✅ Standard DSH bundle: install / remove with `dsh plugin`
+不需要切换模型，不绑定厂商，自带任意视觉 API。
 
 ---
 
-## Install
+## 特性
 
-From a local checkout:
+- ✅ 纯文本模型也能直接在 DSH 聊天框粘贴 / 拖拽图片
+- ✅ 支持任意 OpenAI 兼容端点（OpenAI、OpenCode Go、智谱、通义、Ollama、vLLM、LM Studio 等）
+- ✅ 支持 Anthropic Messages API 和 Google Gemini `generateContent`
+- ✅ 多图批量：一次最多分析 10 张图
+- ✅ 本地图片存储：MD5 去重、LRU 上限、过期清理
+- ✅ API Key 不进源码，通过配置 / 环境变量读取
+- ✅ 标准 DSH bundle：可用 `dsh plugin` 安装 / 卸载
+
+---
+
+## 安装
+
+本地安装：
 
 ```bash
 dsh plugin --profile web add /path/to/dsh-vision-any
 dsh plugin --profile headless add /path/to/dsh-vision-any
 ```
 
-Or from GitHub (once published):
+GitHub 安装（发布后）：
 
 ```bash
-dsh plugin --profile web add github:<your-name>/dsh-vision-any
+dsh plugin --profile web add github:<你的用户名>/dsh-vision-any
 ```
 
-Restart `dsh web` and refresh the browser.
+重启 `dsh web` 并刷新浏览器。
 
 ---
 
-## Quick start (OpenCode Go + MiMo V2.5)
+## 快速开始（OpenCode Go + MiMo V2.5）
 
-Create `~/.config/dsh-vision-any/config.json`:
+创建 `~/.config/dsh-vision-any/config.json`：
 
 ```json
 {
@@ -59,30 +61,30 @@ Create `~/.config/dsh-vision-any/config.json`:
 }
 ```
 
-Make sure `OPENCODE_GO_API_KEY` is available in the environment (for example in `~/.dsh/.env` or exported in your shell).
+确保环境里有 `OPENCODE_GO_API_KEY`（例如写在 `~/.dsh/.env` 或 shell 环境变量里）。
 
-Then start DSH:
+然后启动：
 
 ```bash
 dsh web
 ```
 
-Paste an image into the chat. The model will see a path hint and call the `vision` tool automatically.
+把图片粘贴进聊天框即可。模型会看到路径提示，并自动调用 `vision` 工具。
 
 ---
 
-## Configuration
+## 配置
 
-Configuration priority (highest wins):
+配置优先级（高到低）：
 
-1. Plugin row config in a profile patch / overlay
+1. profile patch / overlay 里的插件行配置
 2. `~/.config/dsh-vision-any/config.json`
-3. `VISION_ANY_*` environment variables
-4. Built-in defaults (OpenAI-compatible)
+3. `VISION_ANY_*` 环境变量
+4. 内置默认值（OpenAI 兼容）
 
-### Simple config (recommended)
+### 简单配置（推荐）
 
-You can fill `provider`, `baseUrl`, `model`, and `apiKeyEnv` directly at the top level:
+可以直接在顶层填 `provider`、`baseUrl`、`model`、`apiKeyEnv`：
 
 ```json
 {
@@ -93,22 +95,22 @@ You can fill `provider`, `baseUrl`, `model`, and `apiKeyEnv` directly at the top
 }
 ```
 
-### Common model quick reference
+### 常见模型速查表
 
-| Want to use | `provider` | `baseUrl` | `model` | `apiKeyEnv` |
+| 想用哪个 | `provider` | `baseUrl` | `model` | `apiKeyEnv` |
 | --- | --- | --- | --- | --- |
 | OpenCode Go / MiMo | `openai` | `https://opencode.ai/zen/go/v1` | `mimo-v2.5` | `OPENCODE_GO_API_KEY` |
-| Qwen / DashScope | `openai` | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen-vl-plus` | `QWEN_API_KEY` |
+| 通义千问 / DashScope | `openai` | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen-vl-plus` | `QWEN_API_KEY` |
 | OpenAI | `openai` | `https://api.openai.com/v1` | `gpt-4o-mini` | `OPENAI_API_KEY` |
 | Anthropic / Claude | `anthropic` | `https://api.anthropic.com` | `claude-sonnet-4-5` | `ANTHROPIC_API_KEY` |
 | Gemini | `gemini` | `https://generativelanguage.googleapis.com/v1beta` | `gemini-2.0-flash` | `GEMINI_API_KEY` |
-| Local Ollama | `openai` | `http://localhost:11434/v1` | `llava` | `ollama` (or any) |
+| 本地 Ollama | `openai` | `http://localhost:11434/v1` | `llava` | `ollama`（或任意） |
 
-Just change `model` to switch the vision model. If you use a different OpenAI-compatible gateway, keep `provider: "openai"` and fill its `baseUrl` + `model`.
+想换模型就改 `model`。如果用其他 OpenAI 兼容网关，保持 `provider: "openai"`，填它的 `baseUrl` 和 `model` 即可。
 
-### Advanced: per-provider block
+### 进阶：按 provider 分块配置
 
-You can also put settings inside `openai` / `anthropic` / `gemini` blocks for finer control:
+也可以把配置写进 `openai` / `anthropic` / `gemini` 块里：
 
 ```json
 {
@@ -121,9 +123,9 @@ You can also put settings inside `openai` / `anthropic` / `gemini` blocks for fi
 }
 ```
 
-### Plugin row config (alternative to config file)
+### 插件行配置（也可以不用配置文件）
 
-In your profile `cordis.patch.yml`:
+在 profile 的 `cordis.patch.yml` 里写：
 
 ```yaml
 - insert:
@@ -136,78 +138,78 @@ In your profile `cordis.patch.yml`:
         apiKeyEnv: OPENCODE_GO_API_KEY
 ```
 
-### Environment variables
+### 环境变量
 
-| Variable | Meaning |
+| 变量 | 含义 |
 | --- | --- |
-| `VISION_ANY_PROVIDER` | `openai`, `anthropic`, or `gemini` |
-| `VISION_ANY_BASE_URL` | Base URL of the vision API |
-| `VISION_ANY_MODEL` | Vision model id |
-| `VISION_ANY_API_KEY` | API key (fallback) |
-| `VISION_ANY_API_KEY_ENV` | Name of the env var that holds the API key |
-| `VISION_ANY_TIMEOUT_MS` | Request timeout (default `120000`) |
-| `VISION_ANY_MAX_TOKENS` | Max output tokens (default `4096`) |
-| `VISION_ANY_MAX_IMAGES` | Pasted-image LRU cap (default `200`) |
+| `VISION_ANY_PROVIDER` | `openai` / `anthropic` / `gemini` |
+| `VISION_ANY_BASE_URL` | 视觉 API 的 Base URL |
+| `VISION_ANY_MODEL` | 视觉模型 ID |
+| `VISION_ANY_API_KEY` | API Key（兜底） |
+| `VISION_ANY_API_KEY_ENV` | 存放 API Key 的环境变量名 |
+| `VISION_ANY_TIMEOUT_MS` | 请求超时（默认 `120000`） |
+| `VISION_ANY_MAX_TOKENS` | 最大输出 token（默认 `4096`） |
+| `VISION_ANY_MAX_IMAGES` | 粘贴图片 LRU 上限（默认 `200`） |
 | `VISION_ANY_SYSTEM_PROMPT` | `true` / `false` |
 
 ---
 
-## Usage
+## 使用方法
 
-### Paste an image
+### 粘贴图片
 
-Just paste or drag an image into the DSH chat box. The plugin saves it and injects a hint like:
+直接把图片粘贴或拖进 DSH 聊天框。插件会保存图片并注入类似提示：
 
 ```
 [Image #1 auto-saved to /tmp/dsh-vision-any/image1/xxxx.png]
 ```
 
-The model will call `vision` with that path.
+模型会自动调用 `vision` 工具。
 
-### Call the tool manually
+### 手动调用工具
 
-You can also ask the model to analyze a local file or URL:
+也可以让模型分析本地文件或 URL：
 
-> Use the `vision` tool to read `C:\path\to\screenshot.png` and tell me what error is shown.
+> 用 `vision` 工具读取 `C:\path\to\screenshot.png`，告诉我里面显示什么错误。
 
-The tool accepts:
+工具参数示例：
 
 ```json
 {
   "paths": ["/tmp/dsh-vision-any/image1/xxxx.png", "https://example.com/a.png"],
-  "question": "What does this chart show?"
+  "question": "这张图表说明了什么？"
 }
 ```
 
 ---
 
-## How it works
+## 工作原理
 
-1. DSH normally rejects image attachments for text-only models.
-2. `dsh-vision-any` wraps the API proxy prompt admission: image parts are saved to the local temp store and replaced with a text path hint.
-3. The agent calls the `vision` tool.
-4. The tool resolves the image (local path / URL / data URI), sends it to the configured VLM backend, and returns plain text.
-5. The text-only main model continues the conversation with the description.
-
----
-
-## Requirements
-
-- Node.js 20+ (DeepSeek Harness requires 22.19+ in practice)
-- DeepSeek Harness 0.1.x (developer preview)
-- A vision-capable model endpoint + API key
+1. DSH 默认会拒绝纯文本模型的图片附件。
+2. `dsh-vision-any` 包装 API 代理的 prompt 准入：图片先保存到本地临时目录，再替换成文本路径提示。
+3. Agent 调用 `vision` 工具。
+4. 工具解析图片（本地路径 / URL / data URI），发送给你配置的视觉后端，返回纯文本。
+5. 纯文本主模型基于描述继续对话。
 
 ---
 
-## Troubleshooting
+## 环境要求
 
-| Symptom | Fix |
+- Node.js 20+（实际 DSH 通常要求 22.19+）
+- DeepSeek Harness 0.1.x（开发者预览版）
+- 一个支持图片输入的视觉模型端点 + API Key
+
+---
+
+## 常见问题
+
+| 现象 | 解决办法 |
 | --- | --- |
-| `The current model does not support images` | Restart `dsh web` and refresh the browser; make sure the plugin is installed |
-| Pasted image accepted but model says it cannot see it | Make sure the model calls the `vision` tool; check the system prompt is enabled |
-| `vision provider error (HTTP 401)` | Check `apiKeyEnv` / API key / base URL |
-| `vision provider error (HTTP 404)` | Check `baseUrl` and `model`; for Anthropic use a base URL that resolves to `/messages` |
-| Model does not support image input | Use a vision-capable model, e.g. `mimo-v2.5`, `gpt-4o-mini`, `kimi-k2.6`, `qwen3.6-plus`, `claude-sonnet-4-5`, `gemini-2.0-flash` |
+| 仍提示 `The current model does not support images` | 重启 `dsh web` 并刷新浏览器；确认插件已安装 |
+| 图片能粘贴，但模型说看不到图 | 确认模型调用了 `vision` 工具；检查系统提示是否开启 |
+| `vision provider error (HTTP 401)` | 检查 `apiKeyEnv` / API Key / Base URL |
+| `vision provider error (HTTP 404)` | 检查 `baseUrl` 和 `model`；Anthropic 要确保最终请求到 `/messages` |
+| 模型不支持图片输入 | 换支持视觉的模型，例如 `mimo-v2.5`、`gpt-4o-mini`、`kimi-k2.6`、`qwen3.6-plus`、`claude-sonnet-4-5`、`gemini-2.0-flash` |
 
 ---
 
