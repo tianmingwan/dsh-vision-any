@@ -15,6 +15,7 @@
     "cordis.patch.yml",
     "README.md",
     "README.en.md",
+    "assets",
     "LICENSE"
   ],
   "keywords": [

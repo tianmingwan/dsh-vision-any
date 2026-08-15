@@ -4,6 +4,21 @@
 
 > 让纯文本的 DeepSeek Harness Agent 直接粘贴图片，并用**任意** OpenAI 兼容 / Anthropic / Gemini 视觉 API 看图。
 
+<div align="center">
+
+## 💖 赞助支持
+
+我是**大学生村官**，收入比较低。  
+如果这个插件帮到了你，欢迎打赏支持我。
+
+**打多打少是个缘，感谢每一份心意！**
+
+<img src="assets/wechat-qr.png" width="220" alt="微信收款二维码" />
+
+</div>
+
+---
+
 `dsh-vision-any` 是一个标准的 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）插件，为 DeepSeek V4、GLM 等纯文本模型补上真正的图像理解能力。
 
 一个插件同时解决两件事：

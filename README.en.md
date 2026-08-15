@@ -4,6 +4,21 @@
 
 > Paste images into text-only DeepSeek Harness agents and analyze them with **any** OpenAI-compatible, Anthropic, or Gemini vision API.
 
+<div align="center">
+
+## 💖 Sponsor
+
+I am a **college-graduate village official** with a low income.  
+If this plugin helps you, feel free to support me.
+
+**Every little bit counts — thank you for your kindness!**
+
+<img src="assets/wechat-qr.png" width="220" alt="WeChat Pay QR code" />
+
+</div>
+
+---
+
 `dsh-vision-any` is a standard [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) plugin that gives text-only models (DeepSeek V4, GLM, etc.) real image understanding.
 
 It combines two things into one plugin:
