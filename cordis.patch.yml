@@ -1,0 +1,21 @@
+# dsh bundle layer: mount the dsh-vision-any plugin.
+#
+# The plugin reads configuration from (highest wins):
+#   1. profile patch / plugin row config
+#   2. ~/.config/dsh-vision-any/config.json
+#   3. VISION_ANY_* environment variables
+#   4. built-in defaults (OpenAI-compatible)
+#
+# Example row config for OpenCode Go / MiMo:
+# - insert:
+#     - id: vision
+#       name: dsh-vision-any
+#       config:
+#         provider: openai
+#         openai:
+#           baseUrl: https://opencode.ai/zen/go/v1
+#           model: mimo-v2.5
+#           apiKeyEnv: OPENCODE_GO_API_KEY
+- insert:
+    - id: vision
+      name: dsh-vision-any

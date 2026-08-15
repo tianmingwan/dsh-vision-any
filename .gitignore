@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build output (if any)
+dist/
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Local DSH runtime config (never commit secrets)
+.env
+.env.*
+!.env.example
+.config/
