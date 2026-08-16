@@ -19,11 +19,11 @@
 
 ---
 
-`dsh-vision-any` 是一个标准的 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）插件，为 DeepSeek V4、GLM 等纯文本模型补上真正的图像理解能力。
+`dsh-vision-any` 是一个标准的 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）插件，为 DeepSeek V4、GLM 等模型补上真正的图像理解能力。**不区分主模型是否自带视觉能力**：任意模型都能粘贴图片，图片统一保存为路径提示，由你配置的视觉模型返回文字描述。
 
 一个插件同时解决两件事：
 
-1. **粘贴准入**：即使当前主模型是纯文本，也能把图片粘贴进聊天框；图片会保存到本地，并替换成路径提示。
+1. **粘贴准入**：任意主模型都能把图片粘贴进聊天框；图片会保存到本地，并替换成路径提示。
 2. **`vision` 工具**：Agent 用这个路径（或任意本地路径 / URL / data URI）调用 `vision`，由你配置的视觉模型返回文字描述。
 
 不需要切换模型，不绑定厂商，自带任意视觉 API。
@@ -32,12 +32,13 @@
 
 ## 特性
 
-- ✅ 纯文本模型也能直接在 DSH 聊天框粘贴 / 拖拽图片
+- ✅ 任意模型都能直接在 DSH 聊天框粘贴 / 拖拽图片（主模型是否自带视觉均可）
 - ✅ 支持任意 OpenAI 兼容端点（OpenAI、OpenCode Go、智谱、通义、Ollama、vLLM、LM Studio 等）
 - ✅ 支持 Anthropic Messages API 和 Google Gemini `generateContent`
 - ✅ 多图批量：一次最多分析 10 张图
 - ✅ 本地图片存储：MD5 去重、LRU 上限、过期清理
 - ✅ API Key 不进源码，通过配置 / 环境变量读取
+- ✅ 插件总开关：`enabled` 配置可随时整体关闭（不拦截图片、不注册工具）
 - ✅ 标准 DSH bundle：可用 `dsh plugin` 安装 / 卸载
 
 ---
@@ -110,6 +111,18 @@ dsh web
 }
 ```
 
+### 插件总开关
+
+默认启用。想临时关闭整个插件（不拦截图片、不注册 `vision` 工具）时：
+
+```json
+{
+  "enabled": false
+}
+```
+
+也可以在环境变量里设 `VISION_ANY_ENABLED=false`，或直接卸载插件。重新开启后重启 `dsh web` 生效。
+
 ### 常见模型速查表
 
 | 想用哪个 | `provider` | `baseUrl` | `model` | `apiKeyEnv` |
@@ -157,6 +170,7 @@ dsh web
 
 | 变量 | 含义 |
 | --- | --- |
+| `VISION_ANY_ENABLED` | 插件总开关（`true` / `false`，默认 `true`） |
 | `VISION_ANY_PROVIDER` | `openai` / `anthropic` / `gemini` |
 | `VISION_ANY_BASE_URL` | 视觉 API 的 Base URL |
 | `VISION_ANY_MODEL` | 视觉模型 ID |
@@ -200,8 +214,8 @@ dsh web
 
 ## 工作原理
 
-1. DSH 默认会拒绝纯文本模型的图片附件。
-2. `dsh-vision-any` 包装 API 代理的 prompt 准入：图片先保存到本地临时目录，再替换成文本路径提示。
+1. DSH 默认会拒绝主模型不支持的图片附件。
+2. `dsh-vision-any` 包装 API 代理的 prompt 准入：图片先保存到本地临时目录，再替换成文本路径提示（**对所有主模型生效**，不区分是否自带视觉能力）。
 3. Agent 调用 `vision` 工具。
 4. 工具解析图片（本地路径 / URL / data URI），发送给你配置的视觉后端，返回纯文本。
 5. 纯文本主模型基于描述继续对话。
@@ -220,11 +234,12 @@ dsh web
 
 | 现象 | 解决办法 |
 | --- | --- |
-| 仍提示 `The current model does not support images` | 重启 `dsh web` 并刷新浏览器；确认插件已安装 |
+| 仍提示 `The current model does not support images` | 重启 `dsh web` 并刷新浏览器；确认插件已安装且 `enabled` 为 `true` |
 | 图片能粘贴，但模型说看不到图 | 确认模型调用了 `vision` 工具；检查系统提示是否开启 |
 | `vision provider error (HTTP 401)` | 检查 `apiKeyEnv` / API Key / Base URL |
 | `vision provider error (HTTP 404)` | 检查 `baseUrl` 和 `model`；Anthropic 要确保最终请求到 `/messages` |
-| 模型不支持图片输入 | 换支持视觉的模型，例如 `mimo-v2.5`、`gpt-4o-mini`、`kimi-k2.6`、`qwen3.6-plus`、`claude-sonnet-4-5`、`gemini-2.0-flash` |
+| 视觉模型不理想 | 换支持视觉的模型，例如 `mimo-v2.5`、`gpt-4o-mini`、`kimi-k2.6`、`qwen3.6-plus`、`claude-sonnet-4-5`、`gemini-2.0-flash` |
+| 想暂时停用插件 | 配置里设 `enabled: false` 或环境变量 `VISION_ANY_ENABLED=false`，重启后生效 |
 
 ---
 
