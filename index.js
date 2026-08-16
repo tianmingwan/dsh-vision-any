@@ -1,8 +1,9 @@
-// dsh-vision-any — paste images into text-only DeepSeek Harness models and
+// dsh-vision-any — paste images into ANY DeepSeek Harness model and
 // analyze them with any OpenAI-compatible, Anthropic, or Gemini vision API.
 //
 // It combines:
-//   1. prompt-admission override (pasted images become local path hints)
+//   1. prompt-admission override (pasted images become local path hints,
+//      works for vision-capable and text-only models alike)
 //   2. a `vision` tool that sends the images to a configurable VLM backend
 
 import { buildBaseConfig, validateConfig, resolveProviderConfig } from './lib/config.js'
@@ -11,11 +12,14 @@ import { buildVisionTool } from './lib/tool.js'
 import { installPromptAdmission } from './lib/admission.js'
 
 export const name = 'dsh-vision-any'
-export const inject = ['tools', 'llm', 'systemPrompt']
+export const inject = ['tools', 'systemPrompt']
 
 export function apply(ctx, rowConfig = {}) {
   const entry = buildBaseConfig(rowConfig)
   validateConfig(entry)
+  // 插件总开关: enabled=false 时不拦截图片、不注册 vision 工具
+  if (entry.enabled === false) return
+
   ensureTmpDir()
   setMaxImages(entry.maxImages)
 
@@ -34,7 +38,6 @@ function registerSystemPrompt(ctx, getConfig) {
     name: 'dsh-vision-any:instructions',
     order: 110,
     text: [
-      'The active model is text-only and CANNOT process images directly.',
       `When a user message contains an image, dsh-vision-any saves it under ${TMP_DIR} and replaces the image with a hint like "[Image #N auto-saved to ...]".`,
       `To analyze the image, call the \`${toolName}\` tool with that exact path. Do NOT claim you can see the image directly, and do NOT claim the image failed to load.`,
     ].join('\n'),
