@@ -34,9 +34,14 @@ function registerSystemPrompt(ctx, getConfig) {
     name: 'dsh-vision-any:instructions',
     order: 110,
     text: [
-      'The active model is text-only and CANNOT process images directly.',
-      `When a user message contains an image, dsh-vision-any saves it under ${TMP_DIR} and replaces the image with a hint like "[Image #N auto-saved to ...]".`,
-      `To analyze the image, call the \`${toolName}\` tool with that exact path. Do NOT claim you can see the image directly, and do NOT claim the image failed to load.`,
+      // Local fix 2026-08-22: neutral wording. The plugin is MODEL-AWARE
+      // (admission.js): image-capable models (vision-exp) get the pasted
+      // image delivered directly - official adapter handles it; only
+      // text-only models (flash/pro) get the path hint + vision tool.
+      // The old unconditional "text-only" wording misled vision-capable
+      // models into calling the vision tool instead of seeing the image.
+      'Image handling: if the active model supports images, pasted images are delivered to it directly.',
+      `If the active model is text-only, the image is saved to ${TMP_DIR} and replaced with a hint like "[Image #N auto-saved to ...]"; then call the \`${toolName}\` tool with that exact path.`,
     ].join('\n'),
   })
 }
